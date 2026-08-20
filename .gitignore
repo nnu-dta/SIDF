@@ -1,0 +1,21 @@
+# Python and build artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+build/
+dist/
+
+# Training and inference outputs
+experiments/
+test_results/
+runs/
+*.pt
+*.pth
+*.ckpt
+nohup.out
+
+# Raw or generated data
+data/
+outputs/

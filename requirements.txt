@@ -1,0 +1,18 @@
+# Install a PyTorch build matched to the local CUDA version before mmcv-full.
+torch==1.10.0
+torchvision==0.11.0
+
+# OpenMMLab stack used by the conditional diffusion network.
+mmcv-full==1.3.13
+mmdet==2.14.0
+mmdet3d==0.16.0
+mmsegmentation==0.14.1
+
+# Core data processing, training, and logging dependencies.
+numpy==1.19.5
+opencv-python==4.7.0.68
+Pillow
+tifffile==2021.11.2
+tqdm==4.64.1
+matplotlib==3.5.3
+tensorboard==2.11.0
