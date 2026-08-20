@@ -17,5 +17,5 @@ runs/
 nohup.out
 
 # Raw or generated data
-data/
+/data/
 outputs/
