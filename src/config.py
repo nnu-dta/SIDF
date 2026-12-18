@@ -41,7 +41,7 @@ parser.add_argument('--top_crop',
 # Hardware
 parser.add_argument('--seed',
                     type=int,
-                    default=7240,
+                    default=42,
                     help='random seed point')
 parser.add_argument('--gpus',
                     type=str,

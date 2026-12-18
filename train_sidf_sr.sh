@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Manuscript configuration: 7-channel RGB + four directional high-pass depth priors.
-# The model is trained from scratch for 200 epochs without accessing the test split.
+# Train from scratch with RGB and four high-pass depth priors.
 cd "$(dirname "$0")"
 
 : "${DATA_DIR:?Set DATA_DIR to the prepared dataset root.}"
 EXPERIMENT_DIR="${EXPERIMENT_DIR:-./experiments}"
 GPU_ID="${GPU_ID:-0}"
+SEED="${SEED:-42}"
 
 CUDA_VISIBLE_DEVICES="$GPU_ID" python train_joint_direct.py \
     --dir_data "$DATA_DIR" \
     --data_name DEM \
     --split_json data_json/dem_data.json \
     --gpus 0 \
+    --seed "$SEED" \
     --loss "5.0*L1+2.0*L2+0.2*DDIM+3.0*Slope+1.0*LatentL1" \
     --lr 0.001 \
     --batch_size 4 \
@@ -30,8 +31,8 @@ CUDA_VISIBLE_DEVICES="$GPU_ID" python train_joint_direct.py \
     --head_specify DDIMDepthEstimate_Swin_ADDHAHI \
     --fusion_mode 1 \
     --skip_source residual \
-    --split_backbone_training \
+    --no_warm_up \
     --from_scratch \
     --no_multiprocessing \
     --num_threads 4 \
-    --warmup_epochs 2
+    --warmup_epochs 1

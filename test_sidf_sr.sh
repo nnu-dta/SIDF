@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Evaluate the fixed final 200-epoch checkpoint on the independent test split.
+# Evaluate the supplied checkpoint on the test split.
 cd "$(dirname "$0")"
 
 : "${DATA_DIR:?Set DATA_DIR to the prepared dataset root.}"
-: "${CKPT:?Set CKPT to the fixed final checkpoint (for example, model_00200.pt).}"
+CKPT="${CKPT:-./model.pt}"
 OUT_DIR="${OUT_DIR:-./test_results/sidf_sr}"
 GPU_ID="${GPU_ID:-0}"
+SEED="${SEED:-42}"
 
 CUDA_VISIBLE_DEVICES="$GPU_ID" python test_joint_direct.py \
     --dir_data "$DATA_DIR" \
     --data_name DEM \
     --split_json data_json/dem_data.json \
     --gpus 0 \
+    --seed "$SEED" \
     --patch_height 256 \
     --patch_width 256 \
     --max_depth 1 \

@@ -1,5 +1,6 @@
 import csv
 import os
+import random
 import sys
 
 import numpy as np
@@ -20,6 +21,13 @@ from model import get as get_model  # noqa: E402
 
 
 INVALID_THRESHOLD = -1e10
+
+
+def seed_everything(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
 
 def custom_collate_fn(batch):
@@ -65,11 +73,7 @@ def load_model(args, device):
         for key, value in state_dict.items()
     }
 
-    missing, unexpected = net.load_state_dict(state_dict, strict=False)
-    if missing:
-        print(f"[WARN] Missing keys ({len(missing)}): {missing[:10]}")
-    if unexpected:
-        print(f"[WARN] Unexpected keys ({len(unexpected)}): {unexpected[:10]}")
+    net.load_state_dict(state_dict, strict=True)
 
     net.eval()
     return net
@@ -109,6 +113,8 @@ def save_array(array, output_path):
 
 
 def main():
+    seed_everything(args.seed)
+    print(f"Evaluation seed: {args.seed}")
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     output_dir = args.output_dir
     pred_dir = os.path.join(output_dir, "predictions")
@@ -132,6 +138,8 @@ def main():
         collate_fn=custom_collate_fn,
     )
 
+    # Reset the sampling stream after model initialization, once per run.
+    seed_everything(args.seed)
     rows = []
     with torch.no_grad():
         for sample in tqdm(test_loader, desc="Test inference", dynamic_ncols=True):
@@ -181,6 +189,7 @@ def main():
         f.write("Joint direct test inference\n")
         f.write("=" * 60 + "\n")
         f.write(f"checkpoint: {args.pretrain}\n")
+        f.write(f"eval_seed: {args.seed}\n")
         f.write(f"num_samples: {len(rows)}\n")
         f.write(f"avg_rmse_m: {avg_rmse:.6f}\n")
         f.write(f"avg_mae_m: {avg_mae:.6f}\n")

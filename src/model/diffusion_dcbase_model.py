@@ -18,7 +18,7 @@ import mmcv
 from collections import OrderedDict
 import model.ops.ip_basic as ip_basic
 from model.backbone import get as get_backbone
-from model.head import get as get_head
+import model.head  # Register the depth head with HEADS.
 
 
 @DETECTORS.register_module()
